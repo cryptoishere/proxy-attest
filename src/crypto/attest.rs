@@ -26,8 +26,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use hmac::{Hmac, Mac};
 use hmac::KeyInit;
+use hmac::{Hmac, Mac};
 use rustls::{ClientConfig, ClientConnection, RootCertStore, StreamOwned};
 use sha2::Sha256;
 use webpki_roots;
@@ -36,15 +36,15 @@ use crate::ConnectionId;
 
 type HmacSha256 = Hmac<Sha256>;
 
-pub type Address   = [u8; 20];
+pub type Address = [u8; 20];
 pub type SessionId = [u8; 16];
 
 #[derive(Debug, serde::Serialize)]
 pub struct ClientAttestation {
     pub session_id: SessionId,
     pub client_address: Address,
-    pub bytes_ingress: u64,   // server → client (client received)
-    pub bytes_egress: u64,    // client → server (client sent)
+    pub bytes_ingress: u64, // server → client (client received)
+    pub bytes_egress: u64,  // client → server (client sent)
     pub at: i64,
     pub nonce: u64,
 
@@ -135,10 +135,9 @@ pub fn send_blocking(
     #[cfg(debug_assertions)]
     let cfg = crate::certs::client::build_tls_config(true)
         .map_err(|e| anyhow::anyhow!("build insecure tls config: {}", e))?;
-    let server_name = rustls::pki_types::ServerName::try_from(host.clone())
-        .context("invalid server name")?;
-    let tls_conn = ClientConnection::new(cfg, server_name)
-        .context("TLS connection setup")?;
+    let server_name =
+        rustls::pki_types::ServerName::try_from(host.clone()).context("invalid server name")?;
+    let tls_conn = ClientConnection::new(cfg, server_name).context("TLS connection setup")?;
     let mut tls = StreamOwned::new(tls_conn, tcp);
 
     // 4. Body: postcard payload || HMAC. sign() runs after carried_via
@@ -158,7 +157,8 @@ pub fn send_blocking(
          Connection: close\r\n\r\n",
         body.len()
     );
-    tls.write_all(req.as_bytes()).context("write request line")?;
+    tls.write_all(req.as_bytes())
+        .context("write request line")?;
     tls.write_all(&body).context("write request body")?;
     tls.flush().ok();
 
@@ -180,7 +180,9 @@ pub fn send_blocking(
 pub fn hex(b: &[u8]) -> String {
     use std::fmt::Write;
     let mut s = String::with_capacity(b.len() * 2);
-    for x in b { let _ = write!(s, "{:02x}", x); }
+    for x in b {
+        let _ = write!(s, "{:02x}", x);
+    }
     s
 }
 
@@ -212,7 +214,7 @@ fn socks5_connect(id: ConnectionId, tcp: &mut StdTcpStream, host: &str, port: u1
     tcp.read_exact(&mut reply)
         .context("SOCKS5: read greeting response")?;
 
-    tracing::debug!("[{}] SOCKS5 greeting response: {:02x?}", id.0,  reply);
+    tracing::debug!("[{}] SOCKS5 greeting response: {:02x?}", id.0, reply);
 
     if reply != [0x05, 0x00] {
         anyhow::bail!("SOCKS5 greeting rejected: {reply:02x?}");
