@@ -1,0 +1,32 @@
+[package]
+name = "proxy-attest"
+version = "0.7.6"
+edition.workspace = true
+description = "Consumer side base types and utilities used throughout proxy ecosystem"
+rust-version.workspace = true
+keywords.workspace = true
+categories.workspace = true
+license.workspace = true
+readme = "README.md"
+repository = "https://github.com/cryptoishere/proxy-attest"
+
+include = [
+    "Cargo.toml",
+    "README.md",
+    "src/**",
+    "LICENSE",
+]
+
+[dependencies]
+serde = { version = "1", default-features = false, features = ["derive"] }
+rustls = { version = "0.23.46", default-features = false, features = [
+    "ring", # <-- Enabled the ring provider
+    "std",  # <-- Required when default-features is false
+    "tls12" # <-- Keep TLS 1.2 support (optional but recommended)
+] }
+webpki-roots = "1.0.10"
+hmac = "0.13.0"
+sha2 = { version = "0.11.1" }
+tracing = { version = "0.1", default-features = false }
+anyhow = { version = "1.0", default-features = false }
+postcard = { version = "1", default-features = false, features = ["alloc", "use-std"] }
