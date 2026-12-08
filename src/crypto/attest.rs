@@ -39,7 +39,7 @@ type HmacSha256 = Hmac<Sha256>;
 pub type Address = [u8; 20];
 pub type SessionId = [u8; 16];
 
-#[derive(Debug, serde::Serialize)]
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct ClientAttestation {
     pub session_id: SessionId,
     pub client_address: Address,
