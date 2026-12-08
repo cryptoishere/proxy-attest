@@ -1,6 +1,6 @@
 [package]
 name = "proxy-attest"
-version = "0.7.6"
+version = "0.7.7"
 edition.workspace = true
 description = "Consumer side base types and utilities used throughout proxy ecosystem"
 rust-version.workspace = true
